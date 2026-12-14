@@ -3,7 +3,6 @@ import type { CSSProperties } from "react";
 import { HeroVisual } from "@/components/home/HeroVisual";
 import { buttonClasses } from "@/components/ui/button";
 import { ArrowRightIcon, CashIcon, ParcelCheckIcon, TruckIcon } from "@/components/ui/icons";
-import { PlaceholderTag } from "@/components/ui/PlaceholderTag";
 import { siteConfig } from "@/config/site";
 import type { ProductSummary } from "@/types/product";
 
@@ -12,8 +11,8 @@ const badgeIcons = { delivery: TruckIcon, cod: CashIcon, check: ParcelCheckIcon 
 
 /**
  * Homepage hero FRAME. Text + CTAs + confirmed trust badges on the left,
- * product stage on the right (stacked on mobile). PLACEHOLDER copy — final
- * wording comes from the client. Entrance is CSS (.intro-*), depth is GSAP.
+ * product stage on the right (stacked on mobile: product first, text under).
+ * Copy supplied by the client. Entrance is CSS (.intro-*), depth is GSAP.
  */
 export function Hero({ featured }: { featured?: ProductSummary }) {
   return (
@@ -28,28 +27,27 @@ export function Hero({ featured }: { featured?: ProductSummary }) {
         <div className="relative z-10 lg:col-span-6">
           <div className="intro-fade flex flex-wrap items-center gap-3" style={d(0)}>
             <span className="eyebrow">{siteConfig.name}</span>
-            <PlaceholderTag />
           </div>
 
-          <h1 id="hero-title" className="mt-6 text-display font-extrabold uppercase lg:mt-8">
+          <h1 id="hero-title" className="mt-6 text-[clamp(2rem,1.1rem+3.4vw,4rem)] leading-[1.05] font-extrabold tracking-[-0.03em] uppercase lg:mt-8">
             <span className="intro-line">
-              <span style={d(60)}>Titre</span>
+              <span style={d(60)}>Soins naturels du Maroc</span>
             </span>
             <span className="intro-line">
               <span style={d(130)}>
-                <span className="text-gold">éditorial</span>
+                <span className="text-gold">L&rsquo;or végétal</span>
               </span>
             </span>
             <span className="intro-line">
               <span className="text-muted" style={d(200)}>
-                à définir<span className="ml-1 align-super text-[0.35em] text-accent">*</span>
+                pour votre peau
               </span>
             </span>
           </h1>
 
           <p className="intro-fade mt-6 max-w-lg text-lead text-muted lg:mt-8" style={d(340)}>
-            Texte d&apos;introduction provisoire — une à deux phrases fournies par le client. Aucune promesse
-            commerciale n&apos;est rédigée ici.
+            Konouz Market, marque marocaine de soins naturels à base d&apos;argan, verveine et thé vert pour une
+            peau douce et éclatante.
           </p>
 
           <div className="intro-fade mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" style={d(440)}>
@@ -78,7 +76,7 @@ export function Hero({ featured }: { featured?: ProductSummary }) {
           </ul>
         </div>
 
-        <div className="relative lg:col-span-6">
+        <div className="relative order-first lg:order-none lg:col-span-6">
           <HeroVisual product={featured} />
         </div>
       </div>
