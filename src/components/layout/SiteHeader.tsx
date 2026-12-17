@@ -113,9 +113,7 @@ export function SiteHeader() {
             </nav>
 
             <div className="flex flex-none items-center gap-2">
-              <span className="hidden sm:block">
-                <LanguageSwitch />
-              </span>
+              <LanguageSwitch />
               <ThemeToggle />
               <Link
                 href={href("/panier")}
@@ -205,14 +203,6 @@ export function SiteHeader() {
                 </li>
               );
             })}
-            <li
-              style={{ transitionDelay: open ? `${80 + siteConfig.mainNav.length * 55}ms` : "0ms" }}
-              className={`transition-[opacity,transform] duration-600 ease-premium sm:hidden ${
-                open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-              }`}
-            >
-              <LanguageSwitch variant="row" onSwitch={() => setOpen(false)} />
-            </li>
           </ul>
         </nav>
 

@@ -56,10 +56,10 @@ export function LanguageSwitch({ variant = "icon", onSwitch }: { variant?: "icon
       onClick={remember}
       aria-label={t.language.switchTo}
       title={t.language.name}
-      className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-line-strong ps-2.5 pe-3.5 text-sm font-bold text-text transition-[border-color,color,background-color] duration-300 hover:border-accent-line hover:bg-accent-soft hover:text-accent"
+      className="inline-flex size-10 items-center justify-center gap-2 rounded-full border border-line-strong text-sm sm:w-auto sm:ps-2.5 sm:pe-3.5 font-bold text-text transition-[border-color,color,background-color] duration-300 hover:border-accent-line hover:bg-accent-soft hover:text-accent"
     >
       <LanguageFlag lang={other} className="size-5" />
-      {t.language.short}
+      <span className="hidden sm:inline">{t.language.short}</span>
     </Link>
   );
 }
