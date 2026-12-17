@@ -1,4 +1,6 @@
 import "server-only";
+import { fmt, type Locale } from "@/i18n/config";
+import { dictionaries } from "@/i18n/dictionaries";
 import { decodeEntities } from "@/lib/html";
 import { normalizePhone, validateOrder, type OrderFields } from "@/lib/validation";
 import { QTY_MAX, QTY_MIN } from "@/lib/cart-limits";
@@ -21,9 +23,10 @@ function splitName(full: string) {
   return parts.length > 1 ? { first: parts.slice(0, -1).join(" "), last: parts.at(-1)! } : { first: parts[0], last: "" };
 }
 
-export async function createCodOrder(fields: OrderFields, items: OrderItemInput[]): Promise<CreateOrderResult> {
-  const errors = validateOrder(fields);
-  if (Object.keys(errors).length) return { ok: false, status: 422, error: "Veuillez corriger les champs indiqués.", fields: errors };
+export async function createCodOrder(fields: OrderFields, items: OrderItemInput[], lang: Locale): Promise<CreateOrderResult> {
+  const t = dictionaries[lang];
+  const errors = validateOrder(fields, t.validation);
+  if (Object.keys(errors).length) return { ok: false, status: 422, error: t.api.fixFields, fields: errors };
 
   // Merge duplicates, clamp quantities, cap the number of lines.
   const merged = new Map<number, number>();
@@ -32,17 +35,17 @@ export async function createCodOrder(fields: OrderFields, items: OrderItemInput[
     if (!Number.isInteger(id) || id <= 0) continue;
     merged.set(id, Math.min(QTY_MAX, Math.max(QTY_MIN, (merged.get(id) ?? 0) + Math.round(it.qty || 0))));
   }
-  if (!merged.size) return { ok: false, status: 422, error: "Votre commande ne contient aucun produit." };
+  if (!merged.size) return { ok: false, status: 422, error: t.api.empty };
 
   // Live availability check.
   for (const id of merged.keys()) {
     const res = await wooRequest<WooProduct>("GET", `wc/v3/products/${id}`);
     const p = res.data;
     if (!res.ok || !p || p.status !== "publish" || !p.purchasable) {
-      return { ok: false, status: 409, error: "Un produit de votre commande n'est plus disponible." };
+      return { ok: false, status: 409, error: t.api.productUnavailable };
     }
     if (p.stock_status === "outofstock") {
-      return { ok: false, status: 409, error: `« ${decodeEntities(p.name)} » est en rupture de stock.` };
+      return { ok: false, status: 409, error: fmt(t.api.outOfStock, { name: decodeEntities(p.name) }) };
     }
   }
 
@@ -58,12 +61,16 @@ export async function createCodOrder(fields: OrderFields, items: OrderItemInput[
     billing: { ...address, phone },
     shipping: address,
     line_items: [...merged].map(([product_id, quantity]) => ({ product_id, quantity })),
-    meta_data: [{ key: "_km_source", value: "storefront" }],
+    // "Langue du client" is visible in the WooCommerce order screen: call back in that language (D-31).
+    meta_data: [
+      { key: "_km_source", value: "storefront" },
+      { key: "Langue du client", value: lang === "ar" ? "Arabe" : "Français" },
+    ],
   });
 
   if (!res.ok || !res.data?.id) {
     console.error("[orders] WooCommerce order creation failed:", res.status, res.data?.message);
-    return { ok: false, status: 502, error: "La commande n'a pas pu être enregistrée. Réessayez ou contactez-nous sur WhatsApp." };
+    return { ok: false, status: 502, error: t.api.failed };
   }
   return { ok: true, orderId: res.data.id, orderKey: res.data.order_key };
 }

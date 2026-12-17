@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useI18n } from "@/i18n/client";
 import { THEME_STORAGE_KEY, type Theme } from "@/lib/theme";
 
 // The <html data-theme> attribute is the single source of truth.
@@ -18,6 +19,7 @@ function getTheme(): Theme {
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const theme = useSyncExternalStore(subscribe, getTheme, () => "dark" as Theme);
   const next: Theme = theme === "dark" ? "light" : "dark";
+  const { t } = useI18n();
 
   function toggle() {
     document.documentElement.setAttribute("data-theme", next);
@@ -32,8 +34,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     <button
       type="button"
       onClick={toggle}
-      aria-label={next === "light" ? "Activer le mode clair" : "Activer le mode sombre"}
-      title={next === "light" ? "Mode clair" : "Mode sombre"}
+      aria-label={next === "light" ? t.theme.toLight : t.theme.toDark}
+      title={next === "light" ? t.theme.light : t.theme.dark}
       className={`relative inline-flex size-10 items-center justify-center overflow-hidden rounded-full border border-line-strong text-text transition-[border-color,color,background-color] duration-300 hover:border-accent-line hover:bg-accent-soft hover:text-accent ${className}`}
     >
       {/* Moon: visible in dark mode */}

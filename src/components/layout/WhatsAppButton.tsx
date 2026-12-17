@@ -1,7 +1,8 @@
 import { siteConfig, whatsappHref } from "@/config/site";
+import { getI18n } from "@/i18n/server";
 
 const baseClass =
-  "fixed right-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-50 inline-flex size-14 items-center justify-center rounded-full border border-line-strong bg-surface/80 text-accent shadow-float backdrop-blur-md transition-[transform,border-color,background-color] duration-300 ease-premium hover:-translate-y-0.5 hover:border-accent-line hover:bg-surface-2 lg:right-8 lg:bottom-8";
+  "fixed end-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-50 inline-flex size-14 items-center justify-center rounded-full border border-line-strong bg-surface/80 text-accent shadow-float backdrop-blur-md transition-[transform,border-color,background-color] duration-300 ease-premium hover:-translate-y-0.5 hover:border-accent-line hover:bg-surface-2 lg:end-8 lg:bottom-8";
 
 function ChatIcon() {
   return (
@@ -16,7 +17,8 @@ function ChatIcon() {
  * Floating WhatsApp button (CDC §3: present on all pages).
  * PLACEHOLDER: inactive until NEXT_PUBLIC_WHATSAPP_NUMBER is configured.
  */
-export function WhatsAppButton() {
+export async function WhatsAppButton() {
+  const { t } = await getI18n();
   const href = whatsappHref(siteConfig.whatsappNumber);
 
   if (!href) {
@@ -25,8 +27,8 @@ export function WhatsAppButton() {
         data-fab
         className={`${baseClass} cursor-not-allowed opacity-60`}
         role="img"
-        aria-label="WhatsApp — numéro à configurer"
-        title="WhatsApp — numéro à configurer (NEXT_PUBLIC_WHATSAPP_NUMBER)"
+        aria-label={t.whatsapp.placeholder}
+        title={t.whatsapp.placeholder}
         data-placeholder="whatsapp-number"
       >
         <ChatIcon />
@@ -35,7 +37,7 @@ export function WhatsAppButton() {
   }
 
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" aria-label="Nous contacter sur WhatsApp" data-fab className={baseClass}>
+    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={t.whatsapp.contact} data-fab className={baseClass}>
       <ChatIcon />
     </a>
   );

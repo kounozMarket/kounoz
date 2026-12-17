@@ -433,3 +433,33 @@ body:has(#site-menu:not([inert])) [data-fab] {
     transform: none;
   }
 }
+
+/*
+ * Arabic, right-to-left (D-31). <html lang="ar-MA" dir="rtl">.
+ * - Readex Pro first (Arabic glyphs), Plus Jakarta Sans kept for Latin words and digits.
+ * - Arabic letters are joined: any letter spacing breaks them, so it is reset.
+ * - Arabic needs taller lines (dots and marks above/below the letters), also for
+ *   the clipped headline reveal (.intro-line).
+ * - Physical-direction effects are mirrored (underline sweep, arrows: see icons.tsx).
+ */
+html[dir="rtl"] {
+  --font-sans: var(--font-readex), var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+}
+
+html[dir="rtl"] body,
+html[dir="rtl"] body * {
+  letter-spacing: 0 !important;
+}
+
+html[dir="rtl"] :is(h1, h2, h3, h4, .text-h1, .text-h2, .text-h3) {
+  line-height: 1.35 !important;
+}
+
+html[dir="rtl"] .intro-line {
+  padding-block: 0.2em 0.25em;
+  margin-block: -0.2em -0.25em;
+}
+
+html[dir="rtl"] .link-sweep {
+  background-position: 100% 100%;
+}

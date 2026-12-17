@@ -1,4 +1,7 @@
-/** Small line icons (1.5px stroke, currentColor). Decorative: always aria-hidden. */
+/**
+ * Small line icons (1.5px stroke, currentColor). Decorative: always aria-hidden.
+ * ArrowRightIcon means "forward": it points left in Arabic (RTL, D-31).
+ */
 type IconProps = { className?: string };
 
 const base = {
@@ -13,7 +16,7 @@ const base = {
 
 export function ArrowRightIcon({ className = "size-4" }: IconProps) {
   return (
-    <svg {...base} className={className}>
+    <svg {...base} className={`${className} rtl:-scale-x-100`}>
       <path d="M4 12h15M13 6l6 6-6 6" />
     </svg>
   );

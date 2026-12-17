@@ -6,7 +6,11 @@
  * delivery through partner carriers) are written as text.
  * Everything else is a `todo` block, rendered as a visible "À compléter" marker,
  * until the client supplies the wording (Q-04, Q-10, Q-11). Do not invent policies.
+ * Links use site paths ("/contact"); LegalPage localizes them.
  */
+import type { Locale } from "@/i18n/config";
+import { privacyPolicyAr, returnPolicyAr, shippingPolicyAr, termsOfSaleAr } from "@/content/legal-ar";
+
 export type LegalBlock =
   | { type: "p"; text: string }
   | { type: "list"; items: string[] }
@@ -346,3 +350,11 @@ export const privacyPolicy: LegalPageContent = {
     },
   ],
 };
+
+/** Legal pages per language (D-31). Arabic texts: src/content/legal-ar.ts. */
+export const legalContent = {
+  fr: { shipping: shippingPolicy, terms: termsOfSale, returns: returnPolicy, privacy: privacyPolicy },
+  ar: { shipping: shippingPolicyAr, terms: termsOfSaleAr, returns: returnPolicyAr, privacy: privacyPolicyAr },
+} satisfies Record<Locale, Record<"shipping" | "terms" | "returns" | "privacy", LegalPageContent>>;
+
+export type LegalId = keyof (typeof legalContent)["fr"];

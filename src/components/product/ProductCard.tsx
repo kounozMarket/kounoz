@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Price, discountPercent } from "@/components/product/Price";
+import { Price } from "@/components/product/Price";
+import { discountPercent } from "@/lib/price";
 import { ProductMediaFrame } from "@/components/product/ProductMediaFrame";
 import { ArrowRightIcon } from "@/components/ui/icons";
+import { getI18n } from "@/i18n/server";
 import type { ProductSummary } from "@/types/product";
 
 /**
@@ -21,7 +23,7 @@ type ProductCardProps = {
   style?: CSSProperties;
 };
 
-export function ProductCard({
+export async function ProductCard({
   product,
   featured = false,
   layout = "rail",
@@ -29,6 +31,7 @@ export function ProductCard({
   className = "",
   style,
 }: ProductCardProps) {
+  const { t } = await getI18n();
   const { name, href, category, price, compareAtPrice, media } = product;
   const discount = discountPercent(price, compareAtPrice);
 
@@ -60,12 +63,12 @@ export function ProductCard({
 
           <span
             aria-hidden="true"
-            className={`mt-1 size-11 flex-none items-center ${layout === "grid" ? "hidden sm:inline-flex" : "inline-flex"} justify-center rounded-full border border-line-strong text-text transition-[border-color,background-color,color,transform] duration-300 ease-premium group-hover:-rotate-45 group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent`}
+            className={`mt-1 size-11 flex-none items-center ${layout === "grid" ? "hidden sm:inline-flex" : "inline-flex"} justify-center rounded-full border border-line-strong text-text transition-[border-color,background-color,color,transform] duration-300 ease-premium group-hover:-rotate-45 rtl:group-hover:rotate-45 group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent`}
           >
             <ArrowRightIcon />
           </span>
         </div>
-        <span className="sr-only">Voir le produit</span>
+        <span className="sr-only">{t.common.viewProduct}</span>
       </Link>
     </article>
   );

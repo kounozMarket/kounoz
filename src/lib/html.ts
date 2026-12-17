@@ -16,6 +16,20 @@ export function cleanDescription(html: string): string {
   return clean.replace(/<p>(\s|&nbsp;)*<\/p>/g, "").trim();
 }
 
+/**
+ * ACF text/textarea fields are stored without WordPress' automatic paragraphs:
+ * turn blank-line separated text into <p> and single newlines into <br>.
+ * HTML that already has block tags (WYSIWYG field) is returned unchanged.
+ */
+export function autoParagraphs(text: string): string {
+  if (!text.trim() || /<(p|ul|ol|h[1-6]|div|blockquote)\b/i.test(text)) return text;
+  return text
+    .trim()
+    .split(/\n\s*\n/)
+    .map((para) => `<p>${para.trim().replace(/\n/g, "<br>")}</p>`)
+    .join("");
+}
+
 const NAMED: Record<string, string> = {
   amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ",
   rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", laquo: "«", raquo: "»",

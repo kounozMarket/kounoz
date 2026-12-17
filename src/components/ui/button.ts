@@ -3,7 +3,7 @@
  * per screen. Put an <ArrowRightIcon /> inside to get the arrow nudge on hover.
  */
 const base =
-  "group relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-full text-center font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-300 ease-premium disabled:pointer-events-none disabled:opacity-50 [&_svg]:transition-transform [&_svg]:duration-300 [&_svg]:ease-premium hover:[&_svg]:translate-x-0.5";
+  "group relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-full text-center font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-300 ease-premium disabled:pointer-events-none disabled:opacity-50 [&_svg]:transition-transform [&_svg]:duration-300 [&_svg]:ease-premium hover:[&_svg]:translate-x-0.5 rtl:hover:[&_svg]:-translate-x-0.5";
 
 const sizes = {
   md: "min-h-12 px-6 py-3 text-cta sm:min-h-13 sm:px-7",

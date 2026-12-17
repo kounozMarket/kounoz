@@ -1,35 +1,25 @@
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { getI18n } from "@/i18n/server";
 
 /**
  * How ordering works — every step is confirmed by the CDC:
  * direct order form (3 fields, §3), confirmation call (§4), 24/48h delivery,
  * parcel check and payment on receipt (§3).
  */
-const steps = [
-  { title: "Choisissez votre produit", text: "Depuis la boutique, ouvrez la fiche du produit qui vous intéresse." },
-  {
-    title: "Remplissez le formulaire",
-    text: "Nom et prénom, numéro de téléphone (WhatsApp), ville et adresse de livraison. Rien de plus.",
-  },
-  { title: "Confirmation par téléphone", text: "Notre équipe vous appelle pour confirmer votre commande." },
-  {
-    title: "Livraison et paiement",
-    text: "Livraison 24/48h partout au Maroc. Vérifiez votre colis, puis payez à la réception.",
-  },
-];
-
-export function OrderSteps() {
+export async function OrderSteps() {
+  const { t } = await getI18n();
+  const steps = t.steps.items;
   return (
     <section aria-labelledby="steps-title" className="py-section lg:py-section-lg">
       <Reveal className="container-site">
         <SectionHeading
           id="steps-title"
           align="center"
-          eyebrow="Comment commander"
+          eyebrow={t.steps.eyebrow}
           title={
             <>
-              Quatre étapes, <span className="text-gold">sans paiement en ligne</span>
+              {t.steps.titleA} <span className="text-gold">{t.steps.titleB}</span>
             </>
           }
         />

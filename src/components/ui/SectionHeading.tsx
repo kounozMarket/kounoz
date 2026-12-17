@@ -43,7 +43,7 @@ export function SectionHeading({ eyebrow, title, aside, id, align = "start" }: S
         </h2>
       </div>
       {aside ? (
-        <div data-reveal className="text-sm text-muted md:max-w-xs md:pb-1 md:text-right">
+        <div data-reveal className="text-sm text-muted md:max-w-xs md:pb-1 md:text-end">
           {aside}
         </div>
       ) : null}

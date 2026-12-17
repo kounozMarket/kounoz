@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
+import { useI18n } from "@/i18n/client";
 import { validateOrder, type OrderErrors, type OrderFields } from "@/lib/validation";
 
 const EMPTY: OrderFields = { name: "", phone: "", city: "", address: "" };
@@ -10,10 +11,11 @@ export type OrderItem = { id: string; qty: number };
 
 /**
  * COD order form state + submission to /api/commande (D-28).
- * On success the browser goes to /merci/[id]?cle=<order_key>.
+ * On success the browser goes to /merci/[id]?cle=<order_key> (in the page's language).
  */
 export function useCodForm({ getItems, onSuccess }: { getItems: () => OrderItem[]; onSuccess?: () => void }) {
   const router = useRouter();
+  const { lang, t, href } = useI18n();
   const [values, setValues] = useState<OrderFields>(EMPTY);
   const [errors, setErrors] = useState<OrderErrors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
@@ -33,7 +35,7 @@ export function useCodForm({ getItems, onSuccess }: { getItems: () => OrderItem[
     if (status !== "idle") return;
     const form = e.currentTarget;
 
-    const next = validateOrder(values);
+    const next = validateOrder(values, t.validation);
     setErrors(next);
     const first = Object.keys(next)[0];
     if (first) {
@@ -54,21 +56,22 @@ export function useCodForm({ getItems, onSuccess }: { getItems: () => OrderItem[
           website: (form.elements.namedItem("website") as HTMLInputElement | null)?.value ?? "",
           startedAt: startedAt.current,
           requestId: requestId.current,
+          lang,
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.orderId) {
         if (data.fields) setErrors(data.fields);
-        setMessage(data.error ?? "La commande n'a pas pu être envoyée. Réessayez.");
+        setMessage(data.error ?? t.form.genericError);
         setStatus("idle");
         requestId.current = null;
         return;
       }
       setStatus("success");
       onSuccess?.();
-      router.push(`/merci/${data.orderId}?cle=${encodeURIComponent(data.orderKey)}`);
+      router.push(href(`/merci/${data.orderId}?cle=${encodeURIComponent(data.orderKey)}`));
     } catch {
-      setMessage("Connexion impossible. Vérifiez votre réseau et réessayez.");
+      setMessage(t.form.networkError);
       setStatus("idle");
     }
   }

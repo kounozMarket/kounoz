@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type InputHTMLAttributes, type ReactNode } from "react";
+import { useI18n } from "@/i18n/client";
 import type { OrderErrors, OrderFields } from "@/lib/validation";
 
 /**
@@ -9,21 +10,23 @@ import type { OrderErrors, OrderFields } from "@/lib/validation";
  */
 type FieldProps = {
   label: string;
-  /** Arabic label, shown on the right of the French one. */
-  labelAr: string;
+  /** Optional Arabic label shown beside the French one (French pages, D-30). */
+  labelAr?: string;
   error?: string;
 } & InputHTMLAttributes<HTMLInputElement>;
 
-function Field({ label, labelAr, error, id: customId, ...input }: FieldProps) {
+function Field({ label, labelAr, error, id: customId, className = "", ...input }: FieldProps) {
   const autoId = useId();
   const id = customId ?? autoId;
   return (
     <div>
       <label htmlFor={id} className="flex items-baseline justify-between gap-3 text-sm font-semibold">
         {label}
-        <span lang="ar" dir="rtl" className="font-semibold text-muted">
-          {labelAr}
-        </span>
+        {labelAr ? (
+          <span lang="ar" dir="rtl" className="font-semibold text-muted">
+            {labelAr}
+          </span>
+        ) : null}
       </label>
       <input
         id={id}
@@ -31,7 +34,7 @@ function Field({ label, labelAr, error, id: customId, ...input }: FieldProps) {
         aria-describedby={error ? `${id}-error` : undefined}
         className={`mt-2 block h-13 w-full rounded-2xl border bg-bg/60 px-4 text-base text-text transition-[border-color,box-shadow] outline-none placeholder:text-muted/70 focus:border-accent focus:shadow-[0_0_0_4px_var(--color-accent-soft)] ${
           error ? "border-red-400/70" : "border-line-strong"
-        }`}
+        } ${className}`}
         {...input}
       />
       {error ? (
@@ -66,50 +69,55 @@ type CodFieldsProps = {
 };
 
 export function CodFields({ values, errors, onChange, nameInputId }: CodFieldsProps) {
+  const { t } = useI18n();
+  const { labels, altLabels, placeholders } = t.form;
   return (
     <div className="space-y-8">
-      <Group step={1} title="Informations de contact">
+      <Group step={1} title={t.form.contactGroup}>
         <Field
-          label="Nom complet"
-          labelAr="الاسم الكامل"
+          label={labels.name}
+          labelAr={altLabels.name}
           name="name"
           id={nameInputId}
           autoComplete="name"
-          placeholder="Nom complet — الاسم الكامل"
+          placeholder={placeholders.name}
           value={values.name}
           error={errors.name}
           onChange={(e) => onChange("name", e.target.value)}
         />
         <Field
-          label="Numéro de téléphone"
-          labelAr="رقم الهاتف"
+          label={labels.phone}
+          labelAr={altLabels.phone}
           name="phone"
           type="tel"
           inputMode="tel"
           autoComplete="tel"
-          placeholder="Téléphone — رقم الهاتف"
+          // Phone numbers read left to right, also on Arabic pages.
+          dir="ltr"
+          className="rtl:text-right"
+          placeholder={placeholders.phone}
           value={values.phone}
           error={errors.phone}
           onChange={(e) => onChange("phone", e.target.value)}
         />
       </Group>
-      <Group step={2} title="Informations de livraison">
+      <Group step={2} title={t.form.deliveryGroup}>
         <Field
-          label="Ville"
-          labelAr="المدينة"
+          label={labels.city}
+          labelAr={altLabels.city}
           name="city"
           autoComplete="address-level2"
-          placeholder="Ville — المدينة"
+          placeholder={placeholders.city}
           value={values.city}
           error={errors.city}
           onChange={(e) => onChange("city", e.target.value)}
         />
         <Field
-          label="Adresse de livraison"
-          labelAr="عنوان التوصيل"
+          label={labels.address}
+          labelAr={altLabels.address}
           name="address"
           autoComplete="street-address"
-          placeholder="Adresse — العنوان"
+          placeholder={placeholders.address}
           value={values.address}
           error={errors.address}
           onChange={(e) => onChange("address", e.target.value)}

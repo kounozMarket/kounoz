@@ -1,12 +1,7 @@
-import { siteConfig } from "@/config/site";
+"use client";
 
-// French grouping ("1 047"); fr-MA would give "1.047" in some browsers.
-const numberFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
-
-/** "1 299 DH" — for totals and summaries. */
-export function formatPrice(value: number) {
-  return `${numberFormat.format(value)} ${siteConfig.currencyLabel}`;
-}
+import { useI18n } from "@/i18n/client";
+import { discountPercent, numberFormat } from "@/lib/price";
 
 /**
  * Price with sale treatment: current price leads, regular price crossed out,
@@ -21,25 +16,22 @@ type PriceProps = {
   className?: string;
 };
 
-export function discountPercent(price: number, compareAtPrice?: number) {
-  return compareAtPrice !== undefined && compareAtPrice > price ? Math.round((1 - price / compareAtPrice) * 100) : 0;
-}
-
 export function Price({ price, compareAtPrice, size = "md", showDiscount = true, className = "" }: PriceProps) {
+  const { t } = useI18n();
   const discount = discountPercent(price, compareAtPrice);
-  const unit = siteConfig.currencyLabel;
+  const unit = t.common.currency;
 
   return (
     <p className={`flex flex-wrap items-baseline gap-x-2.5 gap-y-1 ${className}`}>
       <span className={`font-bold tabular-nums ${discount ? "text-accent" : "text-text"} ${size === "md" ? "text-price" : "text-base"}`}>
-        <span className="sr-only">Prix : </span>
+        <span className="sr-only">{t.product.price}</span>
         {numberFormat.format(price)}
-        <span className="ml-1 text-[0.7em] font-semibold">{unit}</span>
+        <span className="ms-1 text-[0.7em] font-semibold">{unit}</span>
       </span>
       {discount ? (
         <>
           <s className="text-sm tabular-nums text-muted decoration-muted/60">
-            <span className="sr-only">au lieu de </span>
+            <span className="sr-only">{t.product.insteadOf}</span>
             {numberFormat.format(compareAtPrice!)} {unit}
           </s>
           {showDiscount ? (

@@ -71,8 +71,13 @@ export type WooProduct = {
   short_description: string;
   categories: WooCategoryRef[];
   images: WooImage[];
+  /** Public post meta: ACF fields such as `nom_ar` / `description_ar` appear here (D-31). */
+  meta_data?: WooMeta[];
+  acf?: Record<string, unknown> | unknown[];
 };
-export type WooCategory = WooCategoryRef & { acf?: { presentation?: string } | unknown[] };
+export type WooMeta = { id?: number; key: string; value: unknown };
+/** Category ACF fields: `presentation` ("stage" | "studio", D-27), `nom_ar` (Arabic name, D-31). */
+export type WooCategory = WooCategoryRef & { acf?: { presentation?: string; nom_ar?: string } | unknown[] };
 export type WpMedia = { id: number; media_details?: { width?: number; height?: number } };
 
 export type WooOrder = {

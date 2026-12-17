@@ -7,10 +7,12 @@ import { OrderSummary } from "@/components/order/OrderSummary";
 import { QtyStepper } from "@/components/order/QtyStepper";
 import { SubmitArea } from "@/components/order/SubmitArea";
 import { useCodForm } from "@/components/order/useCodForm";
-import { Price, formatPrice } from "@/components/product/Price";
+import { Price } from "@/components/product/Price";
+import { formatPrice } from "@/lib/price";
 import { buttonClasses } from "@/components/ui/button";
 import { ArrowRightIcon, BagIcon, CheckIcon } from "@/components/ui/icons";
-import { siteConfig } from "@/config/site";
+import { fmt } from "@/i18n/config";
+import { useI18n } from "@/i18n/client";
 import { cartActions, clampQty } from "@/lib/cart";
 import type { ProductSummary } from "@/types/product";
 
@@ -21,6 +23,7 @@ import type { ProductSummary } from "@/types/product";
  * - Mobile: sticky bottom bar when neither the buttons nor the form are visible.
  */
 export function ProductPurchase({ product }: { product: ProductSummary }) {
+  const { t, href } = useI18n();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [showBar, setShowBar] = useState(false);
@@ -59,10 +62,10 @@ export function ProductPurchase({ product }: { product: ProductSummary }) {
     // Out-of-stock behaviour not specified (Q-18): safest default is no ordering.
     return (
       <div className="mt-8 rounded-2xl border border-line-strong bg-surface/60 p-5 text-center">
-        <p className="font-bold">Rupture de stock</p>
-        <p className="mt-1 text-sm text-muted">Ce produit n&apos;est pas disponible pour le moment.</p>
-        <Link href="/boutique" className={buttonClasses("secondary", "mt-4 w-full")}>
-          Voir la boutique
+        <p className="font-bold">{t.product.outOfStock}</p>
+        <p className="mt-1 text-sm text-muted">{t.product.outOfStockText}</p>
+        <Link href={href("/boutique")} className={buttonClasses("secondary", "mt-4 w-full")}>
+          {t.common.viewShop}
         </Link>
       </div>
     );
@@ -72,30 +75,30 @@ export function ProductPurchase({ product }: { product: ProductSummary }) {
     <>
       <div ref={buyRef} className="mt-8 space-y-4">
         <div className="flex items-center justify-between gap-4">
-          <span className="text-sm font-semibold">Quantité</span>
+          <span className="text-sm font-semibold">{t.product.quantity}</span>
           <QtyStepper value={qty} onChange={(q) => setQty(clampQty(q))} />
         </div>
 
         <button type="button" onClick={orderNow} className={buttonClasses("primary", "w-full")}>
-          {siteConfig.orderCtaLabel}
+          {t.common.orderCta}
           <ArrowRightIcon />
         </button>
         <button type="button" onClick={addToCart} className={buttonClasses("secondary", "w-full")} aria-live="polite">
           {added ? (
             <>
-              <CheckIcon className="size-5 text-accent" /> Ajouté au panier
+              <CheckIcon className="size-5 text-accent" /> {t.common.addedToCart}
             </>
           ) : (
             <>
-              <BagIcon /> {siteConfig.addToCartLabel}
+              <BagIcon /> {t.common.addToCart}
             </>
           )}
         </button>
         {added ? (
           <p className="text-center text-sm text-muted">
-            {qty} × {product.name} ajouté.{" "}
-            <Link href="/panier" className="font-semibold text-accent underline underline-offset-4">
-              Voir le panier
+            {fmt(t.product.added, { qty, name: product.name })}{" "}
+            <Link href={href("/panier")} className="font-semibold text-accent underline underline-offset-4">
+              {t.product.viewCart}
             </Link>
           </p>
         ) : null}
@@ -109,11 +112,11 @@ export function ProductPurchase({ product }: { product: ProductSummary }) {
         className="mt-10 scroll-mt-[calc(var(--header-h)+1rem)] rounded-[2rem] border border-accent-line bg-surface/60 p-4 sm:p-6"
       >
         <div className="px-1 pb-5">
-          <p className="eyebrow">Paiement à la réception</p>
+          <p className="eyebrow">{t.common.cod}</p>
           <h2 id="commander-title" className="mt-4 text-h3 font-extrabold">
-            {siteConfig.orderCtaLabel}
+            {t.common.orderCta}
           </h2>
-          <p className="mt-1 text-sm text-muted">Remplissez le formulaire, notre équipe vous appelle pour confirmer.</p>
+          <p className="mt-1 text-sm text-muted">{t.product.formText}</p>
         </div>
 
         <form noValidate onSubmit={form.onSubmit} className="space-y-6">
@@ -142,10 +145,10 @@ export function ProductPurchase({ product }: { product: ProductSummary }) {
             <Price price={product.price} compareAtPrice={product.compareAtPrice} size="sm" showDiscount={false} />
           </div>
           <button type="button" onClick={orderNow} className={buttonClasses("primary", "flex-none", "sm")}>
-            {siteConfig.orderCtaLabel}
+            {t.common.orderCta}
           </button>
         </div>
-        <span className="sr-only">Total : {formatPrice(product.price * qty)}</span>
+        <span className="sr-only">{fmt(t.product.total, { price: formatPrice(product.price * qty, t.common.currency) })}</span>
       </div>
     </>
   );

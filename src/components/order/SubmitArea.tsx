@@ -1,4 +1,7 @@
+"use client";
+
 import { buttonClasses } from "@/components/ui/button";
+import { useI18n } from "@/i18n/client";
 import { ArrowRightIcon } from "@/components/ui/icons";
 
 /**
@@ -6,6 +9,7 @@ import { ArrowRightIcon } from "@/components/ui/icons";
  * humans never see this one).
  */
 export function SubmitArea({ status, message }: { status: "idle" | "submitting" | "success"; message: string | null }) {
+  const { t } = useI18n();
   const busy = status !== "idle";
   return (
     <div className="space-y-3">
@@ -19,11 +23,11 @@ export function SubmitArea({ status, message }: { status: "idle" | "submitting" 
         {busy ? (
           <>
             <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
-            Envoi de la commande…
+            {t.form.sending}
           </>
         ) : (
           <>
-            Confirmer la commande
+            {t.form.submit}
             <ArrowRightIcon />
           </>
         )}

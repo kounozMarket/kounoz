@@ -1,6 +1,8 @@
 import { createCodOrder, type OrderItemInput } from "@/lib/orders";
 import type { OrderFields } from "@/lib/validation";
 import { wooConfigured } from "@/lib/woo";
+import { defaultLocale, isLocale } from "@/i18n/config";
+import { dictionaries } from "@/i18n/dictionaries";
 
 /**
  * POST /api/commande — creates a WooCommerce COD order (D-28).
@@ -31,17 +33,21 @@ type Body = {
   website?: string;
   startedAt?: number;
   requestId?: string;
+  /** Language of the page the order comes from (D-31): messages + order note. */
+  lang?: string;
 };
 
 export async function POST(request: Request) {
-  if (!wooConfigured()) return Response.json({ error: "Commandes indisponibles pour le moment." }, { status: 503 });
-
   let body: Body;
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "Requête invalide." }, { status: 400 });
+    return Response.json({ error: dictionaries[defaultLocale].api.badRequest }, { status: 400 });
   }
+  const lang = isLocale(body.lang) ? body.lang : defaultLocale;
+  const t = dictionaries[lang].api;
+
+  if (!wooConfigured()) return Response.json({ error: t.unavailable }, { status: 503 });
 
   const requestId = typeof body.requestId === "string" && body.requestId.length <= 64 ? body.requestId : null;
   const now = Date.now();
@@ -50,12 +56,12 @@ export async function POST(request: Request) {
 
   // Bots: honeypot filled or form submitted implausibly fast.
   if (body.website || (typeof body.startedAt === "number" && now - body.startedAt < 3000)) {
-    return Response.json({ error: "Envoi refusé. Réessayez dans quelques secondes." }, { status: 400 });
+    return Response.json({ error: t.refused }, { status: 400 });
   }
 
   const ip = clientIp(request);
   if (rateLimited(ip)) {
-    return Response.json({ error: "Trop de commandes en peu de temps. Réessayez plus tard ou contactez-nous sur WhatsApp." }, { status: 429 });
+    return Response.json({ error: t.rateLimited }, { status: 429 });
   }
 
   const f = body.fields ?? {};
@@ -67,7 +73,7 @@ export async function POST(request: Request) {
   };
   const items = Array.isArray(body.items) ? body.items : [];
 
-  const result = await createCodOrder(fields, items);
+  const result = await createCodOrder(fields, items, lang);
   if (!result.ok) return Response.json({ error: result.error, fields: result.fields }, { status: result.status });
 
   hits.get(ip)!.push(now);

@@ -8,7 +8,7 @@ import type { ProductSummary } from "@/types/product";
  * - ≥ lg: two offset editorial columns (7/5) with alternating widths — no uniform
  *   4-up grid. Distribution is by index, never by product id (D-12).
  */
-const leftWidths = ["", "lg:ml-auto lg:w-[78%]"];
+const leftWidths = ["", "lg:ms-auto lg:w-[78%]"];
 const rightWidths = ["lg:w-[86%]", ""];
 
 export function ProductShowcase({ products }: { products: ProductSummary[] }) {

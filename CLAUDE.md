@@ -4,12 +4,12 @@
 
 Moroccan COD e-commerce store (konouzmarket.com, D-25). Headless: **Next.js storefront + WordPress/WooCommerce backend**. Mobile-first, conversion-focused, dark premium design. Traffic mainly from TikTok/Meta ads.
 
-Site language: **French, LTR** (D-15). No Arabic RTL, no language switcher.
+Site languages (D-31): **French** (default, LTR, original URLs) and **Arabic** (`/ar/…`, RTL). Pages live in `src/app/[lang]/`; the proxy rewrites French URLs to `/fr`. Never hardcode visible text: add it to both `src/i18n/dictionaries/fr.ts` and `ar.ts` (server: `getI18n()`, client: `useI18n()`, links: `href(path)`). Use logical classes (`ms-/me-/ps-/pe-/start-/end-/text-start`), never `ml-/mr-/left-/right-/text-left` for direction. Arabic product text: Woo ACF `nom_ar` / `description_ar`.
 
 ## Code
 - The Next.js app lives at the **repository root** (D-23, required by Hostinger): Next.js 16 App Router, TypeScript, Tailwind CSS v4. Read `AGENTS.md`: this Next.js version differs from training data — check `node_modules/next/dist/docs/` before using an API.
 - Design tokens: `src/app/globals.css` (`@theme`). Site config and placeholders: `src/config/site.ts`.
-- Font (D-21): Plus Jakarta Sans only (`font-sans`; `font-display` is an alias). Modern store look: `card`, `glass`, `eyebrow` pill, `text-gold`, `bg-motif` (product line-motif background) utilities in `globals.css`.
+- Font (D-21): Plus Jakarta Sans (`font-sans`; `font-display` is an alias); Arabic pages put Readex Pro first (D-31, `globals.css`). Modern store look: `card`, `glass`, `eyebrow` pill, `text-gold`, `bg-motif` (product line-motif background) utilities in `globals.css`.
 - Motion (D-17): GSAP + ScrollTrigger only via `src/lib/motion/gsap.ts` and the `Reveal` / `Parallax` components; CSS for hover/header/above-the-fold intro. Always reduced-motion safe.
 - Checks (run from the repo root): `npx tsc --noEmit`, `npm run lint`, `npm run build`.
 - Hostinger (D-24): keep `next.config.mjs` (not .ts), `build` = `next build --webpack`, and `@next/swc-wasm-nodejs` pinned to the same version as `next`. Reproduce Hostinger locally with `NEXT_TEST_WASM=1 npm run build`.

@@ -1,4 +1,6 @@
 import { siteConfig } from "@/config/site";
+import { fmt } from "@/i18n/config";
+import { getI18n } from "@/i18n/server";
 
 type SocialId = (typeof siteConfig.social)[number]["id"];
 
@@ -24,7 +26,8 @@ export function SocialGlyph({ id, className = "size-5" }: { id: SocialId; classN
  * Official social accounts (`siteConfig.social`).
  * `icons` = round icon buttons (footer); `cards` = labelled tiles (contact, à propos).
  */
-export function SocialLinks({ variant = "icons", className = "" }: { variant?: "icons" | "cards"; className?: string }) {
+export async function SocialLinks({ variant = "icons", className = "" }: { variant?: "icons" | "cards"; className?: string }) {
+  const { t } = await getI18n();
   if (variant === "cards") {
     return (
       <ul className={`grid gap-3 sm:grid-cols-3 ${className}`}>
@@ -41,7 +44,7 @@ export function SocialLinks({ variant = "icons", className = "" }: { variant?: "
               </span>
               <span className="min-w-0">
                 <span className="block font-semibold transition-colors group-hover:text-accent">{s.label}</span>
-                <span className="block truncate text-xs text-muted">{handle(s.href)}</span>
+                <span dir="ltr" className="block truncate text-xs text-muted">{handle(s.href)}</span>
               </span>
             </a>
           </li>
@@ -58,7 +61,7 @@ export function SocialLinks({ variant = "icons", className = "" }: { variant?: "
             href={s.href}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`${siteConfig.name} sur ${s.label}`}
+            aria-label={fmt(t.social.on, { name: siteConfig.name, network: s.label })}
             className="inline-flex size-9 items-center justify-center rounded-full border border-line-strong text-text transition-colors hover:border-accent-line hover:bg-accent-soft hover:text-accent"
           >
             <SocialGlyph id={s.id} className="size-4" />

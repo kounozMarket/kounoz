@@ -55,7 +55,7 @@ export function ProductMediaFrame({ media, presentation, sizes, badge, className
       </div>
 
       {badge ? (
-        <span className="absolute top-3 left-3 rounded-full bg-accent px-2.5 py-1 text-[0.6875rem] font-bold tabular-nums text-on-accent shadow-gold">
+        <span className="absolute start-3 top-3 rounded-full bg-accent px-2.5 py-1 text-[0.6875rem] font-bold tabular-nums text-on-accent shadow-gold">
           {badge}
         </span>
       ) : null}

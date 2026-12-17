@@ -3,7 +3,9 @@
 import { useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { ProductMediaFrame } from "@/components/product/ProductMediaFrame";
-import { discountPercent } from "@/components/product/Price";
+import { discountPercent } from "@/lib/price";
+import { fmt } from "@/i18n/config";
+import { useI18n } from "@/i18n/client";
 import type { ProductSummary } from "@/types/product";
 
 /**
@@ -11,6 +13,7 @@ import type { ProductSummary } from "@/types/product";
  * viewport), thumbnails below. Works for 1…n views; thumbnails hidden for 1.
  */
 export function ProductGallery({ product }: { product: ProductSummary }) {
+  const { t } = useI18n();
   const views = [product.media, ...(product.gallery ?? [])];
   const [active, setActive] = useState(0);
   const media = views[active];
@@ -33,13 +36,13 @@ export function ProductGallery({ product }: { product: ProductSummary }) {
       </div>
 
       {views.length > 1 ? (
-        <ul className="mt-3 flex gap-2 overflow-x-auto no-scrollbar sm:gap-3 lg:justify-center" aria-label="Vues du produit">
+        <ul className="mt-3 flex gap-2 overflow-x-auto no-scrollbar sm:gap-3 lg:justify-center" aria-label={t.product.views}>
           {views.map((view, i) => (
             <li key={i} className="flex-none">
               <button
                 type="button"
                 onClick={() => setActive(i)}
-                aria-label={`Vue ${i + 1}`}
+                aria-label={fmt(t.product.view, { n: i + 1 })}
                 aria-pressed={i === active}
                 className={`relative flex h-20 items-center justify-center overflow-hidden rounded-2xl border bg-surface text-[0.5rem] font-semibold tracking-wider text-muted uppercase transition-colors sm:h-24 ${
                   i === active ? "border-accent" : "border-line hover:border-line-strong"

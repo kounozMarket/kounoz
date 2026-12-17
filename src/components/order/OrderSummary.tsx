@@ -3,9 +3,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { QtyStepper } from "@/components/order/QtyStepper";
-import { formatPrice } from "@/components/product/Price";
+import { formatPrice } from "@/lib/price";
 import { CashIcon, ParcelCheckIcon, TruckIcon } from "@/components/ui/icons";
 import { siteConfig } from "@/config/site";
+import { fmt } from "@/i18n/config";
+import { useI18n } from "@/i18n/client";
 import { ProductThumb } from "@/components/product/ProductThumb";
 import type { CartProduct } from "@/lib/cart";
 
@@ -32,7 +34,9 @@ type OrderSummaryProps = {
   step?: number;
 };
 
-export function OrderSummary({ lines, onQtyChange, editHref, children, title = "Votre commande", step }: OrderSummaryProps) {
+export function OrderSummary({ lines, onQtyChange, editHref, children, title, step }: OrderSummaryProps) {
+  const { t } = useI18n();
+  const cur = t.common.currency;
   const subtotal = subtotalOf(lines);
 
   return (
@@ -42,11 +46,11 @@ export function OrderSummary({ lines, onQtyChange, editHref, children, title = "
           {step ? (
             <span className="inline-flex size-7 items-center justify-center rounded-full bg-accent-soft text-[0.6875rem] text-accent">{step}</span>
           ) : null}
-          {title}
+          {title ?? t.summary.title}
         </h2>
         {editHref ? (
           <Link href={editHref} className="text-xs font-semibold text-accent hover:underline">
-            Modifier
+            {t.summary.edit}
           </Link>
         ) : null}
       </div>
@@ -57,41 +61,41 @@ export function OrderSummary({ lines, onQtyChange, editHref, children, title = "
             <div className="relative flex-none">
               <ProductThumb media={product.media} className="size-16" />
               {!onQtyChange ? (
-                <span className="absolute -top-2 -right-2 inline-flex size-6 items-center justify-center rounded-full bg-text text-[0.6875rem] font-bold text-bg">
+                <span className="absolute -end-2 -top-2 inline-flex size-6 items-center justify-center rounded-full bg-text text-[0.6875rem] font-bold text-bg">
                   {qty}
                 </span>
               ) : null}
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold">{product.name}</p>
-              <p className="mt-0.5 text-xs text-muted">{formatPrice(product.price)} / unité</p>
+              <p className="mt-0.5 text-xs text-muted">{fmt(t.summary.perUnit, { price: formatPrice(product.price, cur) })}</p>
               {onQtyChange ? (
                 <div className="mt-2">
                   <QtyStepper size="sm" value={qty} onChange={(q) => onQtyChange(product.id, q)} />
                 </div>
               ) : null}
             </div>
-            <p className="text-sm font-bold tabular-nums">{formatPrice(product.price * qty)}</p>
+            <p className="text-sm font-bold whitespace-nowrap tabular-nums">{formatPrice(product.price * qty, cur)}</p>
           </li>
         ))}
       </ul>
 
       <dl className="mt-2 space-y-3 border-t border-line pt-4 text-sm">
         <div className="flex justify-between gap-4">
-          <dt className="text-muted">Sous-total</dt>
-          <dd className="font-semibold tabular-nums">{formatPrice(subtotal)}</dd>
+          <dt className="text-muted">{t.summary.subtotal}</dt>
+          <dd className="font-semibold tabular-nums">{formatPrice(subtotal, cur)}</dd>
         </div>
         <div className="flex justify-between gap-4">
-          <dt className="text-muted">Livraison</dt>
-          <dd className="font-semibold text-muted" data-placeholder="shipping-fee" title="Frais de livraison non spécifiés (Q-04)">
-            À confirmer
+          <dt className="text-muted">{t.summary.shipping}</dt>
+          <dd className="font-semibold text-muted" data-placeholder="shipping-fee" title={t.summary.shippingTodo}>
+            {t.summary.toConfirm}
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-4 border-t border-line pt-4">
           <dt className="font-bold">
-            Total <span className="text-xs font-medium text-muted">(hors livraison)</span>
+            {t.summary.total} <span className="text-xs font-medium text-muted">{t.summary.exclShipping}</span>
           </dt>
-          <dd className="text-price font-extrabold tabular-nums text-accent">{formatPrice(subtotal)}</dd>
+          <dd className="text-price font-extrabold tabular-nums text-accent">{formatPrice(subtotal, cur)}</dd>
         </div>
       </dl>
 
@@ -100,20 +104,20 @@ export function OrderSummary({ lines, onQtyChange, editHref, children, title = "
           <CashIcon className="size-5" />
         </span>
         <div className="text-sm">
-          <p className="font-bold">Paiement à la réception</p>
-          <p className="text-xs text-muted">Aucun paiement en ligne.</p>
+          <p className="font-bold">{t.common.cod}</p>
+          <p className="text-xs text-muted">{t.summary.noOnline}</p>
         </div>
       </div>
 
       {children ? <div className="mt-5">{children}</div> : null}
 
       <ul className="mt-5 space-y-2 text-xs text-muted">
-        {siteConfig.reassurance.map((b) => {
-          const Icon = badgeIcons[b.id];
+        {siteConfig.reassurance.map((id) => {
+          const Icon = badgeIcons[id];
           return (
-            <li key={b.id} className="flex items-center gap-2.5">
+            <li key={id} className="flex items-center gap-2.5">
               <Icon className="size-4 flex-none text-accent" />
-              {b.label}
+              {t.reassurance[id]}
             </li>
           );
         })}

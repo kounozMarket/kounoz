@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import { getI18n } from "@/i18n/server";
 
 /**
  * Header for inner pages: breadcrumb, bold title, intro, optional extras.
@@ -15,7 +16,8 @@ type PageHeaderProps = {
 
 const d = (ms: number) => ({ "--d": ms }) as CSSProperties;
 
-export function PageHeader({ eyebrow, title, intro, children }: PageHeaderProps) {
+export async function PageHeader({ eyebrow, title, intro, children }: PageHeaderProps) {
+  const { t, href } = await getI18n();
   return (
     <header className="relative -mt-header overflow-hidden pt-header">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,#000_55%,transparent)]">
@@ -24,11 +26,11 @@ export function PageHeader({ eyebrow, title, intro, children }: PageHeaderProps)
       </div>
 
       <div className="container-site relative pt-10 pb-12 text-center lg:pt-16 lg:pb-16">
-        <nav aria-label="Fil d'Ariane" className="intro-fade" style={d(0)}>
+        <nav aria-label={t.common.breadcrumb} className="intro-fade" style={d(0)}>
           <ol className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 px-3.5 py-1.5 text-xs font-medium text-muted backdrop-blur-md">
             <li>
-              <Link href="/" className="transition-colors hover:text-text">
-                Accueil
+              <Link href={href("/")} className="transition-colors hover:text-text">
+                {t.common.home}
               </Link>
             </li>
             <li aria-hidden="true" className="text-line-strong">

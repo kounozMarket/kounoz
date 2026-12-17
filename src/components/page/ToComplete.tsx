@@ -1,3 +1,5 @@
+import { getI18n } from "@/i18n/server";
+
 /**
  * Visible marker for information the client has not supplied yet.
  * Never replace it with invented content — only with client-provided text.
@@ -9,20 +11,21 @@ type ToCompleteProps = {
   question?: string;
 };
 
-export function ToComplete({ label, question }: ToCompleteProps) {
+export async function ToComplete({ label, question }: ToCompleteProps) {
+  const { t } = await getI18n();
   return (
     <div
       data-placeholder="client-content"
-      className="flex items-start gap-3 rounded-2xl border border-dashed border-accent-line bg-accent-soft/40 px-4 py-3 text-left text-sm text-muted [overflow-wrap:anywhere]"
+      className="flex items-start gap-3 rounded-2xl border border-dashed border-accent-line bg-accent-soft/40 px-4 py-3 text-start text-sm text-muted [overflow-wrap:anywhere]"
     >
       <span className="mt-0.5 inline-flex size-5 flex-none items-center justify-center rounded-full bg-accent-soft text-[0.625rem] font-bold text-accent" aria-hidden="true">
         !
       </span>
       <p>
-        <span className="font-semibold text-text">À compléter par le client — </span>
+        <span className="font-semibold text-text">{t.toComplete.prefix}</span>
         {label}
         {question ? (
-          <span className="ml-2 rounded-full border border-line-strong px-1.5 py-px text-[0.625rem] font-semibold tabular-nums">
+          <span dir="ltr" className="ms-2 inline-block rounded-full border border-line-strong px-1.5 py-px text-[0.625rem] font-semibold tabular-nums">
             {question}
           </span>
         ) : null}

@@ -4,11 +4,13 @@ import { buttonClasses } from "@/components/ui/button";
 import { ArrowRightIcon, CashIcon, ParcelCheckIcon, TruckIcon } from "@/components/ui/icons";
 import { PlaceholderTag } from "@/components/ui/PlaceholderTag";
 import { siteConfig } from "@/config/site";
+import { getI18n } from "@/i18n/server";
 
 const badgeIcons = { delivery: TruckIcon, cod: CashIcon, check: ParcelCheckIcon } as const;
 
 /** Closing call-to-action panel. PLACEHOLDER headline/sentence — final wording from the client. */
-export function ClosingBand() {
+export async function ClosingBand() {
+  const { t, href } = await getI18n();
   return (
     <section aria-labelledby="closing-title" className="pb-section lg:pb-section-lg">
       <Reveal className="container-site">
@@ -19,27 +21,27 @@ export function ClosingBand() {
           </div>
 
           <div className="relative mx-auto max-w-2xl">
-            <PlaceholderTag />
+            <PlaceholderTag>{t.closing.placeholder}</PlaceholderTag>
             <h2 id="closing-title" className="mt-6 text-h1">
-              Titre de clôture <span className="text-gold">à définir</span>
+              {t.closing.titleA} <span className="text-gold">{t.closing.titleB}</span>
             </h2>
-            <p className="mx-auto mt-5 max-w-md text-muted">Phrase d&apos;appel à l&apos;action provisoire, fournie par le client.</p>
+            <p className="mx-auto mt-5 max-w-md text-muted">{t.closing.text}</p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link href="/boutique" className={buttonClasses("primary", "w-full sm:w-auto")}>
-                {siteConfig.orderCtaLabel}
+              <Link href={href("/boutique")} className={buttonClasses("primary", "w-full sm:w-auto")}>
+                {t.common.orderCta}
                 <ArrowRightIcon />
               </Link>
-              <Link href="/boutique" className={buttonClasses("secondary", "w-full sm:w-auto")}>
-                Voir la boutique
+              <Link href={href("/boutique")} className={buttonClasses("secondary", "w-full sm:w-auto")}>
+                {t.common.viewShop}
               </Link>
             </div>
             <ul className="mt-10 flex flex-wrap justify-center gap-2">
-              {siteConfig.reassurance.map((b) => {
-                const Icon = badgeIcons[b.id];
+              {siteConfig.reassurance.map((id) => {
+                const Icon = badgeIcons[id];
                 return (
-                  <li key={b.id} className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium">
+                  <li key={id} className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium">
                     <Icon className="size-4 text-accent" />
-                    {b.label}
+                    {t.reassurance[id]}
                   </li>
                 );
               })}
