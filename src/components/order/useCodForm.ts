@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { useI18n } from "@/i18n/client";
+import { trackEvent } from "@/lib/fpixel";
 import { validateOrder, type OrderErrors, type OrderFields } from "@/lib/validation";
 
 const EMPTY: OrderFields = { name: "", phone: "", city: "", address: "" };
@@ -46,13 +47,14 @@ export function useCodForm({ getItems, onSuccess }: { getItems: () => OrderItem[
     setStatus("submitting");
     setMessage(null);
     requestId.current ??= crypto.randomUUID();
+    const items = getItems();
     try {
       const res = await fetch("/api/commande", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           fields: values,
-          items: getItems(),
+          items,
           website: (form.elements.namedItem("website") as HTMLInputElement | null)?.value ?? "",
           startedAt: startedAt.current,
           requestId: requestId.current,
@@ -68,6 +70,13 @@ export function useCodForm({ getItems, onSuccess }: { getItems: () => OrderItem[
         return;
       }
       setStatus("success");
+      trackEvent("Purchase", {
+        content_ids: items.map((item) => item.id),
+        content_type: "product",
+        num_items: items.reduce((sum, item) => sum + item.qty, 0),
+        currency: "MAD",
+        order_id: data.orderId,
+      });
       onSuccess?.();
       router.push(href(`/merci/${data.orderId}?cle=${encodeURIComponent(data.orderKey)}`));
     } catch {
