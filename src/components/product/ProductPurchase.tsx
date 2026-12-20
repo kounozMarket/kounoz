@@ -14,6 +14,7 @@ import { ArrowRightIcon, BagIcon, CheckIcon } from "@/components/ui/icons";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 import { cartActions, clampQty } from "@/lib/cart";
+import { trackEvent } from "@/lib/fpixel";
 import type { ProductSummary } from "@/types/product";
 
 /**
@@ -31,6 +32,16 @@ export function ProductPurchase({ product }: { product: ProductSummary }) {
   const formRef = useRef<HTMLElement>(null);
   const form = useCodForm({ getItems: () => [{ id: product.id, qty }] });
   const nameId = `order-name-${product.id}`;
+
+  useEffect(() => {
+    trackEvent("ViewContent", {
+      content_name: product.name,
+      content_ids: [product.id],
+      content_type: "product",
+      value: product.price,
+      currency: "MAD",
+    });
+  }, [product.id, product.name, product.price]);
 
   useEffect(() => {
     const seen = new Map<Element, boolean>();
@@ -55,6 +66,14 @@ export function ProductPurchase({ product }: { product: ProductSummary }) {
 
   function addToCart() {
     cartActions.add(product, qty);
+    trackEvent("AddToCart", {
+      content_name: product.name,
+      content_ids: [product.id],
+      content_type: "product",
+      value: product.price * qty,
+      currency: "MAD",
+      num_items: qty,
+    });
     setAdded(true);
   }
 
