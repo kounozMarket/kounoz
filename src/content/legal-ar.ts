@@ -102,8 +102,8 @@ export const termsOfSaleAr: LegalPageContent = {
           items: [
             "Konouz Market — متجر إلكتروني، التوصيل إلى جميع أنحاء المغرب",
             "المقر الإداري: حي الرياض، الرباط — المغرب، 10100",
-            "البريد الإلكتروني: contact@konouzmarket.com",
-            "خدمة العملاء: واتساب",
+            "البريد الإلكتروني: marketkonouz@gmail.com",
+            "خدمة العملاء (الهاتف / واتساب): \u2066+212 677-513776\u2069",
           ],
         },
         { type: "todo", label: "الاسم التجاري، الشكل القانوني، ICE و RC.", question: "Q-11" },

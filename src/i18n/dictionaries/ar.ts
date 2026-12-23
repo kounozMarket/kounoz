@@ -243,6 +243,7 @@ export const ar: Dictionary = {
     whatsappTodo: "رقم واتساب (NEXT_PUBLIC_WHATSAPP_NUMBER).",
     address: "المقر الإداري",
     postalCode: "الرمز البريدي",
+    phone: "الهاتف / واتساب",
     email: "البريد الإلكتروني",
     activity: "النشاط",
     addressValue: "حي الرياض، الرباط — المغرب",

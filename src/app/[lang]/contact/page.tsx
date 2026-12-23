@@ -38,6 +38,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
   const details: { label: string; value: string; href?: string; ltr?: boolean }[] = [
     { label: t.contact.address, value: t.contact.addressValue },
     { label: t.contact.postalCode, value: contact.postalCode },
+    { label: t.contact.phone, value: contact.phone, href: `tel:+${siteConfig.whatsappNumber}`, ltr: true },
     { label: t.contact.email, value: contact.email, href: `mailto:${contact.email}`, ltr: true },
     { label: t.contact.activity, value: t.contact.activityValue },
   ];

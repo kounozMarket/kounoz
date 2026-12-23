@@ -7,11 +7,10 @@ export const siteConfig = {
   name: "KONOUZ MARKET",
   domain: "konouzmarket.com",
   /**
-   * WhatsApp number in international format without "+" (e.g. 2126XXXXXXXX).
-   * PLACEHOLDER: set NEXT_PUBLIC_WHATSAPP_NUMBER once the client provides it (Q-05).
-   * While empty, the floating button renders in a non-functional placeholder state.
+   * Official phone / WhatsApp number (client, 2026-12-23), international format without "+".
+   * Used by the floating button, footer, contact and maintenance pages.
    */
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "",
+  whatsappNumber: "212677513776",
 
   /*
    * All visible wording (labels, engagements, badges, addresses…) is translated in
@@ -35,11 +34,13 @@ export const siteConfig = {
     { id: "privacy", href: "/politique-de-confidentialite" },
   ],
 
-  /** Official contact details (client, 2026-10-04). Address/activity text: `t.contact`. */
+  /** Official contact details (client, 2026-10-04; email + phone updated 2026-12-23). Address/activity text: `t.contact`. */
   contact: {
     company: "Konouz Market",
     postalCode: "10100",
-    email: "contact@konouzmarket.com",
+    email: "marketkonouz@gmail.com",
+    /** Display format; links use `whatsappNumber`. */
+    phone: "+212 677-513776",
   },
 
   /** Official social accounts (client, 2026-10-11). Tracking params stripped. */

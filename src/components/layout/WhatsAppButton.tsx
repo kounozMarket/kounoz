@@ -15,7 +15,7 @@ function ChatIcon() {
 
 /**
  * Floating WhatsApp button (CDC §3: present on all pages).
- * PLACEHOLDER: inactive until NEXT_PUBLIC_WHATSAPP_NUMBER is configured.
+ * Number: `siteConfig.whatsappNumber` (D-32).
  */
 export async function WhatsAppButton() {
   const { t } = await getI18n();

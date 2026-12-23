@@ -134,8 +134,8 @@ export const termsOfSale: LegalPageContent = {
           items: [
             "Konouz Market — boutique en ligne, livraison partout au Maroc",
             "Siège administratif : Hay Riad, Rabat — Maroc, 10100",
-            "E-mail : contact@konouzmarket.com",
-            "Service client : WhatsApp",
+            "E-mail : marketkonouz@gmail.com",
+            "Service client (téléphone / WhatsApp) : +212 677-513776",
           ],
         },
         { type: "todo", label: "Raison sociale, forme juridique, ICE et RC.", question: "Q-11" },

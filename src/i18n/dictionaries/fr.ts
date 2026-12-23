@@ -246,6 +246,7 @@ export const fr = {
     whatsappTodo: "Numéro WhatsApp (NEXT_PUBLIC_WHATSAPP_NUMBER).",
     address: "Siège administratif",
     postalCode: "Code postal",
+    phone: "Téléphone / WhatsApp",
     email: "E-mail",
     activity: "Activité",
     addressValue: "Hay Riad, Rabat — Maroc",
